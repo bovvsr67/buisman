@@ -1,0 +1,3 @@
+# 정적 프론트만 Netlify에 올릴 때 (게임 서버는 별도 호스팅, public/config.js에 서버 주소 입력)
+[build]
+  publish = "public"
