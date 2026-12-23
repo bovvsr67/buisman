@@ -1,0 +1,4 @@
+/sw.js
+  Cache-Control: no-cache
+/game.js
+  Cache-Control: public, max-age=0, must-revalidate
