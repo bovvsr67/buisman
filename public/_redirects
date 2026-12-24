@@ -1,0 +1,6 @@
+/room /room.html 200
+/play /play.html 200
+/tutorial /tutorial.html 200
+/dashboard /dashboard.html 200
+/mobile /mobile.html 200
+/join /play 302
