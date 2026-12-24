@@ -1,80 +1,8 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><title>BUSINESSMAN</title>
-<style>
-*{box-sizing:border-box;margin:0}
-:root{--ice:#dff1f5;--ink:#1b2a30;--red:#e8322b;--line:#8fb9c4}
-html,body{height:100%;background:var(--ice);color:var(--ink);font-family:"Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;overflow:hidden}
-[hidden]{display:none!important}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:none;image-rendering:pixelated;image-rendering:crisp-edges}
-.scr{position:fixed;inset:0;display:none;overflow:auto;padding:32px 20px;background:linear-gradient(#f0fafc,#cde5ec)}.scr.on{display:block}.wrap{max-width:720px;margin:0 auto}
-h1,h2,button{font-family:"Press Start 2P","Malgun Gothic",monospace}
-h1{font-size:clamp(20px,5vw,40px);line-height:1.3;color:var(--red);margin-bottom:24px}h1 span{font-weight:200}
-h2{font-size:12px;line-height:1.6;margin:22px 0 8px}
-input[type=text],input[type=password]{flex:1;min-width:0;width:100%;padding:12px;border:1px solid var(--line);background:#fff;font:inherit;color:var(--ink)}
-button{font:inherit;font-size:12px;padding:11px 18px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
-button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}button.p{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:14px;align-items:center}
-.sw{width:34px;height:34px;border:2px solid #fff;outline:1px solid var(--line);padding:0;box-shadow:none}.sw.on{outline:3px solid var(--ink)}
-.room{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);background:#ffffffb8;margin-bottom:6px;box-shadow:4px 4px 0 #0003}
-.box{background:#ffffff99;border:1px solid var(--line);padding:14px;box-shadow:4px 4px 0 #0003}#pv{width:120px;height:170px;background:#fff;border:1px solid var(--line)}
-#logo{position:static;display:inline-block;width:144px;height:192px}
-#title{background:radial-gradient(ellipse at 50% 40%,#34424a,#0b0f11)}#title .wrap{text-align:center;padding-top:5vh;color:#e9f1f3}
-#title h1{font-size:clamp(26px,7vw,60px);color:#fff;text-shadow:5px 5px 0 #000;margin:18px 0 10px}#title h1 b{color:var(--red)}#title p{font-size:13px;margin-bottom:34px;opacity:.8}
-#play{font-size:18px;padding:18px 34px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){#play{animation:none}}
-#hud{position:fixed;inset:0;pointer-events:none;display:none;font-weight:600}#hud>*{position:absolute}
-#hud::before{content:"";position:absolute;inset:0;background:radial-gradient(transparent 55%,#000b 100%)}#hud.novg::before{display:none}
-#rn{top:12px;left:14px;font-size:13px}
-#sb{display:none;top:14%;left:50%;transform:translateX(-50%);min-width:280px;font-size:14px;padding:10px 14px;background:#ffffffd0;box-shadow:4px 4px 0 #0003}#sb.on{display:block}
-#hpw{bottom:18px;left:18px;width:220px;height:12px;background:#ffffffa0;border:1px solid var(--ink)}#hp{height:100%;background:var(--red);width:100%}
-#stw{bottom:36px;left:18px;width:220px;height:8px;background:#ffffffa0;border:1px solid var(--ink)}#st{height:100%;background:#f5c518;width:100%}#stw.ex #st{background:#8a8f93}#stw.fl{outline:2px solid var(--red)}
-#cross{top:50%;left:50%;width:6px;height:6px;margin:-3px;background:var(--ink);border-radius:50%}
-#feed{top:40px;right:14px;text-align:right;font-size:14px}#fps{display:none;top:10px;right:14px;background:#000a;color:#7cfc8a;padding:2px 8px;font-family:monospace;font-size:13px}
-#ko{inset:0;background:#e8322bcc;color:#fff;font-size:15vw;font-weight:800;display:none;align-items:center;justify-content:center}
-#hit{inset:0;box-shadow:inset 0 0 110px 30px #e8322b;opacity:0;transition:opacity .2s}
-#chat{left:14px;bottom:56px;width:min(460px,60vw)}#clog{max-height:40vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-#clog div{background:#0009;color:#fff;padding:2px 6px;margin-top:2px;font-size:13px;word-break:break-all;text-shadow:1px 1px 0 #000}#chat:not(.open) .old{display:none}
-#cin{width:100%;pointer-events:auto;margin-top:4px;background:#000c;color:#fff;border:1px solid #fff8;padding:7px;font:inherit;font-size:14px}
-#tut{display:none;top:60px;left:14px;width:min(330px,80vw);background:#e9f4f7;border:2px solid var(--ink);box-shadow:4px 4px 0 #000;padding:10px 12px;color:var(--ink);font-size:13px;line-height:1.5}#tut b{font-size:12px;font-family:"Press Start 2P","Malgun Gothic",monospace;color:var(--red)}#tp{margin-top:6px;font-size:11px;opacity:.7}
-#fade{inset:0;background:#000;opacity:0;transition:opacity 1.2s}
-#epi{inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:#fff;font-family:"Press Start 2P",monospace;opacity:0;transition:opacity .8s;text-shadow:4px 4px 0 #000}#epi b{font-size:clamp(24px,6vw,56px)}#epi small{font-size:clamp(10px,2vw,16px)}#epi.on{opacity:1}
-#ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px;overflow:auto;background:#0b0f11d9;color:#e9f1f3}
-.pan{margin:auto;width:min(460px,94vw);background:#e9f4f7;color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 #000;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left}
-.pan label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}.pan input[type=range]{flex:1;min-width:60px}.pan output{width:30px;text-align:right}.pan select{font:inherit;padding:4px}
-dialog{border:2px solid var(--ink);box-shadow:6px 6px 0 #000;padding:18px;background:#e9f4f7;color:var(--ink);max-width:92vw}dialog::backdrop{background:#000a}dialog form{display:flex;flex-direction:column;gap:10px;min-width:260px}dialog label{font-size:13px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;display:none;z-index:99}
-</style></head><body>
-<section class="scr on" id="title"><div class="wrap"><canvas id="logo" width="48" height="64"></canvas><h1><span>BUSINESS</span><b>MAN</b></h1><p>지하 2층 · 주먹 PvP</p><div class="col"><button class="p" id="play">▶ PLAY</button><button id="tutbtn">튜토리얼 보기</button></div></div></section>
-<section class="scr" id="setup"><div class="wrap"><h1><span>BUSINESS</span><b>MAN</b></h1>
-<h2>닉네임</h2><div class="row"><input type="text" id="nick" maxlength="14" aria-label="닉네임"><button id="rand">랜덤 추천</button></div>
-<h2>넥타이 색상 (피부색도 같은 색)</h2>
-<div class="row"><svg id="pv" viewBox="0 0 120 170"><rect x="22" y="70" width="76" height="100" fill="#2a2f3a"/><polygon points="48,70 72,70 60,112" fill="#fff"/><polygon points="55,74 65,74 67,138 60,146 53,138" id="pt"/><polygon points="60,18 82,32 78,58 60,66 42,58 38,32" id="ph"/></svg>
-<div><div class="row" id="pal" style="max-width:300px"></div><div class="row" style="margin-top:10px"><label for="cc">직접 선택</label><input type="color" id="cc"></div></div></div>
-<h2>주손 (주손 펀치가 더 강합니다)</h2><div class="row"><label><input type="radio" name="hand" value="0"> 왼손</label><label><input type="radio" name="hand" value="1" checked> 오른손</label></div>
-<div style="margin-top:26px"><button class="p" id="save">저장하고 시작</button></div></div></section>
-<section class="scr" id="lobby"><div class="wrap"><h1><span>BUSINESS</span><b>MAN</b></h1>
-<div class="row" style="justify-content:space-between"><span id="who"></span><button id="edit">캐릭터 수정</button></div>
-<h2>방 생성</h2><div class="box"><div class="row"><input type="text" id="rname" maxlength="20" placeholder="Room name (English only)" aria-label="방 이름"></div>
-<div class="row" style="margin-top:8px"><label><input type="checkbox" id="lock"> 비밀번호 설정</label><input type="password" id="rpw" placeholder="비밀번호" style="max-width:220px" disabled><button class="p" id="host">방 생성</button></div></div>
-<h2 class="row" style="justify-content:space-between">온라인 방 찾기 <button id="ref">새로고침</button></h2><div id="list"></div></div></section>
-<canvas id="c"></canvas>
-<div id="hud"><div id="rn"></div><div id="sb"></div><div id="feed"></div><div id="cross"></div><div id="stw"><div id="st"></div></div><div id="hpw"><div id="hp"></div></div><div id="ko">KO</div><div id="hit"></div><div id="fps"></div><div id="tut"><b id="tt"></b><div id="td"></div><div id="tp"></div></div><div id="chat"><div id="clog"></div><input id="cin" maxlength="120" placeholder="채팅" hidden></div><div id="fade"></div><div id="epi"><b id="epn"></b><small>B2 · 지하주차장</small></div></div>
-<div id="ov"><div class="pan" id="pmain"><h1 style="margin:0">PAUSED</h1><div id="info" style="font-size:13px"></div>
-<button class="p" id="resume">▶ 계속하기</button><button id="bset">⚙ 설정</button><button id="leave">방 나가기</button></div>
-<div class="pan" id="pset" hidden><h1 style="margin:0">SETTINGS</h1>
-<h2>그래픽</h2>
-<label>렌더 해상도 (1 선명 ~ 6 픽셀)<input type="range" data-k="px" min="1" max="6"><output></output></label>
-<label>시야각 (FOV)<input type="range" data-k="fov" min="60" max="110"><output></output></label>
-<label>시야 거리 (m)<input type="range" data-k="view" min="20" max="90"><output></output></label>
-<label>FPS 제한<select data-k="fps"><option value="0">무제한</option><option value="30">30</option><option value="60">60</option><option value="120">120</option></select></label>
-<h2>게임</h2>
-<label>마우스 감도<input type="range" data-k="sens" min="0.2" max="3" step="0.1"><output></output></label>
-<label>화면 흔들림<input type="checkbox" data-k="shk"></label><label>FPS 표시<input type="checkbox" data-k="showfps"></label>
-<details><summary><b>고급 (Advanced)</b></summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-<label>안티앨리어싱 (재접속 후 적용)<input type="checkbox" data-k="aa"></label><label>그림자·빛 웅덩이·비네팅<input type="checkbox" data-k="fx"></label><label>동적 조명 (끄면 성능↑)<input type="checkbox" data-k="lights"></label>
-<button id="bfull">전체화면 + 키 잠금</button><button id="bcache">캐시 삭제</button><button id="breset">프로필·설정 초기화</button></div></details>
-<button class="p" id="sback">← 돌아가기</button></div></div>
-<dialog id="pwd"><form method="dialog"><h2 id="pwn" style="margin:0"></h2><input id="pwi" type="password" placeholder="비밀번호" autocomplete="off"><label><input type="checkbox" id="pws" checked> 비밀번호 저장 (이 기기에서 바로 입장)</label><div class="row"><button class="p" value="ok">입장</button><button type="button" id="pwc">취소</button></div></form></dialog>
-<div id="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="config.js"></script><script src="game.js"></script>
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js"))</script></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><link rel="stylesheet" href="/common.css"><title>BUSINESSMAN</title>
+<style>body{background:radial-gradient(ellipse at 50% 40%,#34424a,#0b0f11)}#logo{width:144px;height:192px;image-rendering:pixelated}.wrap{text-align:center;padding-top:6vh;color:#e9f1f3}h1{font-size:clamp(26px,7vw,60px);color:#fff;text-shadow:5px 5px 0 #000;margin:18px 0 10px}h1 b{color:var(--red)}p{font-size:13px;margin-bottom:34px;opacity:.8}#play{font-size:18px;padding:18px 34px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){#play{animation:none}}</style></head><body>
+<div class="page" style="background:none"><div class="wrap"><canvas id="logo" width="48" height="64"></canvas><h1><span>BUSINESS</span><b>MAN</b></h1><p>지하 2층 · 주먹 PvP</p>
+<div class="col"><button class="p" id="play">▶ PLAY</button><button id="tut">튜토리얼 보기</button><button id="dash">내 기록</button></div></div></div>
+<script src="/common.js"></script><script>
+$('#logo').getContext('2d').drawImage(handCanvas(me.color),0,0);
+$('#play').onclick=()=>location.href='/room';$('#tut').onclick=()=>location.href='/tutorial';$('#dash').onclick=()=>location.href='/dashboard';
+</script></body></html>
