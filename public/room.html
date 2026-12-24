@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><link rel="stylesheet" href="/common.css"><title>BUSINESSMAN · Rooms</title></head><body><div class="page"><div class="wrap">
+<h1><a href="/"><span>BUSINESS</span>MAN</a></h1><nav><a href="/">HOME</a><a href="/room" id="n1">ROOMS</a><a href="/dashboard" id="n2">DASHBOARD</a><a href="/tutorial">TUTORIAL</a></nav>
+<section id="setup" hidden><h2>닉네임</h2><div class="row"><input type="text" id="nick" maxlength="14" aria-label="닉네임"><button id="rand">랜덤 추천</button></div>
+<h2>넥타이 색상 (피부색도 같은 색)</h2>
+<div class="row"><svg id="pv" viewBox="0 0 120 170"><rect x="22" y="70" width="76" height="100" fill="#2a2f3a"/><polygon points="48,70 72,70 60,112" fill="#fff"/><polygon points="55,74 65,74 67,138 60,146 53,138" id="pt"/><polygon points="60,18 82,32 78,58 60,66 42,58 38,32" id="ph"/></svg>
+<div><div class="row" id="pal" style="max-width:300px"></div><div class="row" style="margin-top:10px"><label for="cc">직접 선택</label><input type="color" id="cc"></div></div></div>
+<h2>주손 (주손 펀치가 더 강합니다)</h2><div class="row"><label><input type="radio" name="hand" value="0"> 왼손</label><label><input type="radio" name="hand" value="1" checked> 오른손</label></div>
+<div style="margin-top:26px"><button class="p" id="save">저장하고 시작</button></div></section>
+<section id="lobby" hidden><div class="row" style="justify-content:space-between"><span id="who"></span><span class="row"><span id="srv" style="font-size:12px"></span><button class="s" id="edit">캐릭터 수정</button></span></div>
+<h2>방 생성</h2><div class="box"><div class="row"><input type="text" id="rname" maxlength="20" placeholder="Room name (English only)" aria-label="방 이름"></div>
+<div class="row" style="margin-top:8px"><label><input type="checkbox" id="lock"> 비밀번호</label><input type="password" id="rpw" placeholder="비밀번호" style="max-width:200px" disabled><label><input type="checkbox" id="inv"> 초대 전용</label><button class="p" id="host">방 생성</button></div></div>
+<h2 class="row" style="justify-content:space-between">온라인 방 찾기 <button class="s" id="ref">새로고침</button></h2>
+<div class="row" style="margin-bottom:10px"><input type="text" id="q" placeholder="방 이름 검색" aria-label="검색"><select id="sort" style="max-width:150px"><option value="n">최신순</option><option value="p">인원 많은 순</option><option value="a">이름순</option></select></div><div id="list"></div></section>
+</div></div><script src="/common.js"></script><script src="/room.js"></script></body></html>
