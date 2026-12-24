@@ -5,3 +5,8 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /healthz
+    envVars:
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD   # Render 대시보드에서 직접 입력 (코드에 저장되지 않음)
+        sync: false
