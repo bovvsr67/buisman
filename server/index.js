@@ -6,8 +6,11 @@ const eq=(a,b)=>a.length===b.length&&crypto.timingSafeEqual(Buffer.from(a),Buffe
 fs.mkdirSync(DATA,{recursive:true});const FILE=path.join(DATA,'rooms.json'),AFILE=path.join(DATA,'admin.json'),LOGF=path.join(DATA,'server.log');
 try{if(fs.statSync(LOGF).size>5e6)fs.truncateSync(LOGF)}catch{}
 try{for(const r of JSON.parse(fs.readFileSync(FILE,'utf8')))rooms.set(r.id,{...r,invites:r.invites||[],tokens:new Set(r.tokens||[]),players:new Map()})}catch{}
-let admin;try{admin=JSON.parse(fs.readFileSync(AFILE,'utf8'))}catch{const s=rid(8);admin={user:'admin',salt:s,hash:scr('admin',s),must:true};try{fs.writeFileSync(AFILE,JSON.stringify(admin))}catch{}}
-const saveAdmin=()=>{try{fs.writeFileSync(AFILE,JSON.stringify(admin))}catch{}};
+const ENV_PW=process.env.ADMIN_PASSWORD,ENV_USER=process.env.ADMIN_USER||'admin';
+let admin;
+if(ENV_PW){const sl=rid(8);admin={user:ENV_USER,salt:sl,hash:scr(ENV_PW,sl),must:false,env:true};if(ENV_PW==='admin'||ENV_PW.length<8)console.warn('[경고] ADMIN_PASSWORD가 너무 약합니다. 8자 이상의 강한 비밀번호를 사용하세요.')}
+else try{admin=JSON.parse(fs.readFileSync(AFILE,'utf8'))}catch{const sl=rid(8);admin={user:'admin',salt:sl,hash:scr('admin',sl),must:true};try{fs.writeFileSync(AFILE,JSON.stringify(admin))}catch{}}
+const saveAdmin=()=>{if(admin.env)return;try{fs.writeFileSync(AFILE,JSON.stringify(admin))}catch{}};
 let dirty=false;const markDirty=()=>{dirty=true};
 const ser=r=>({id:r.id,name:r.name,salt:r.salt,pw:r.pw,invite:!!r.invite,owner:r.owner,created:r.created,last:r.last,ep:r.ep,tokens:[...r.tokens],invites:r.invites});
 setInterval(()=>{if(!dirty)return;dirty=false;try{fs.writeFileSync(FILE,JSON.stringify([...rooms.values()].map(ser)))}catch(e){console.error(e.message)}},3000);
@@ -46,12 +49,12 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://x'),p
  if(p==='/api/admin/login'&&POST){const ip=req.socket.remoteAddress,f=fails.get(ip)||{n:0,t:0};if(f.n>=5&&Date.now()-f.t<600e3)return json(res,{error:'로그인 시도가 너무 많습니다. 10분 후 다시 시도하세요.'},429);
   return body(req,res,d=>{if(String(d.user)===admin.user&&eq(scr(d.password||'',admin.salt),admin.hash)){fails.delete(ip);const t=rid(24);sessions.set(t,Date.now()+7200e3);log(null,null,'admin_login','');return json(res,{token:t,must:admin.must})}
    f.n++;f.t=Date.now();fails.set(ip,f);log(null,null,'admin_login_fail',ip);json(res,{error:'아이디 또는 비밀번호가 틀렸습니다.'},401)})}
- if(p==='/api/admin/password'&&POST)return body(req,res,d=>{if(!adm(req,res,true))return;
+ if(p==='/api/admin/password'&&POST)return body(req,res,d=>{if(!adm(req,res,true))return;if(admin.env)return json(res,{error:'관리자 비밀번호는 서버 환경변수(ADMIN_PASSWORD)로 관리됩니다. 호스팅 대시보드에서 변경하세요.'},400);
   if(!eq(scr(d.old||'',admin.salt),admin.hash))return json(res,{error:'현재 비밀번호가 틀렸습니다.'},400);
   const n=String(d.pw||'');if(n.length<8||n==='admin')return json(res,{error:'새 비밀번호는 8자 이상이며 admin일 수 없습니다.'},400);
   admin.salt=rid(8);admin.hash=scr(n,admin.salt);admin.must=false;saveAdmin();const cur=req.headers['x-admin-token'];for(const k of sessions.keys())if(k!==cur)sessions.delete(k);log(null,null,'admin_password','변경됨');json(res,{ok:1})});
  if(p==='/api/admin/stats'&&req.method==='GET'){if(!adm(req,res))return;
-  return json(res,{uptime:process.uptime(),started:STARTED,mem:process.memoryUsage().rss,node:process.version,rooms:rooms.size,online:online(),peak,sockets:wss.clients.size,totals:C,
+  return json(res,{uptime:process.uptime(),started:STARTED,env:!!admin.env,mem:process.memoryUsage().rss,node:process.version,rooms:rooms.size,online:online(),peak,sockets:wss.clients.size,totals:C,
    list:[...rooms.values()].map(r=>({id:r.id,name:r.name,locked:!!r.pw,invite:!!r.invite,ep:r.ep,created:r.created,last:r.last,invites:r.invites.filter(i=>!i.revoked&&i.exp>Date.now()&&i.used<i.uses).length,players:[...r.players.values()].map(q=>({id:q.id,nick:q.nick,hp:Math.round(q.hp),score:q.score}))}))})}
  if(p==='/api/admin/logs'&&req.method==='GET'){if(!adm(req,res))return;const a=+u.searchParams.get('after')||0;return json(res,{last:seq,logs:LOGS.filter(e=>e.i>a).slice(-500)})}
  if(p==='/api/admin/room/delete'&&POST)return body(req,res,d=>{if(!adm(req,res))return;const r=rooms.get(d.id);if(!r)return json(res,{error:'없는 방'},404);for(const q of r.players.values())q.ws.close();rooms.delete(r.id);markDirty();log(r,null,'admin_room_delete','');json(res,{ok:1})});
