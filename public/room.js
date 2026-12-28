@@ -20,7 +20,8 @@ async function refresh(){let l;try{l=await api('/api/rooms')}catch{if(!ALL.lengt
 $('#ref').onclick=refresh;$('#q').oninput=draw;$('#sort').onchange=draw;setInterval(()=>{if(!$('#lobby').hidden)refresh()},3000);
 $('#host').onclick=async()=>{const name=$('#rname').value.trim(),lock=$('#lock').checked,inv=$('#inv').checked,pw=$('#rpw').value;
  if(!/^[A-Za-z0-9 ]{1,20}$/.test(name))return toast('방 이름은 영어/숫자 1~20자만 가능합니다.');if(lock&&!pw)return toast('비밀번호를 입력하세요.');
- const r=await api('/api/rooms','POST',{name,password:lock?pw:'',invite:inv}).catch(()=>({error:'서버에 연결할 수 없습니다.'}));if(r.error)return toast(r.error);
+ if(hosting)return;hosting=true;const r=await api('/api/rooms','POST',{name,password:lock?pw:'',invite:inv}).catch(()=>({error:'서버에 연결할 수 없습니다.'}));if(r.error){hosting=false;return toast(r.error)}
  cfg.room=name;store.set('bm_cfg',cfg);setTk(r.id,r.tk);setOwn(r.id,r.ok);location.href='/play?id='+r.id};
-async function go(r){if(r.invite&&!tks()[r.id]){const a=await ask({title:'✉ '+r.name,msg:'초대장이 있어야 접속 가능합니다. 초대 코드가 있다면 입력하세요.',input:'text',ph:'초대 코드',ok:'입장'});if(!a||!a.value.trim())return;return location.href='/play?id='+r.id+'&code='+encodeURIComponent(a.value.trim().toUpperCase())}location.href='/play?id='+r.id}
+let going=false,hosting=false;
+async function go(r){if(going)return;going=true;setTimeout(()=>going=false,1500);if(r.invite&&!tks()[r.id]){const a=await ask({title:'✉ '+r.name,msg:'초대장이 있어야 접속 가능합니다. 초대 코드가 있다면 입력하세요.',input:'text',ph:'초대 코드',ok:'입장'});if(!a||!a.value.trim())return;return location.href='/play?id='+r.id+'&code='+encodeURIComponent(a.value.trim().toUpperCase())}location.href='/play?id='+r.id}
 if(saved&&!QS.get('edit')&&!NEXT)toLobby();else{drawSet();$('#setup').hidden=false}
