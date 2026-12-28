@@ -1,4 +1,5 @@
 'use strict';
+const clean=require('../public/profanity.js'),RIDE_CD=180000;
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),{WebSocketServer}=require('ws');
 const PORT=+process.env.PORT||8080,DATA=process.env.DATA_DIR||path.join(__dirname,'data'),PUB=path.join(__dirname,'..','public'),DAY=864e5,MAXR=300,STARTED=Date.now();
 const rooms=new Map(),rid=n=>crypto.randomBytes(n).toString('hex'),hash=(p,s)=>crypto.createHash('sha256').update(s+p).digest('hex'),scr=(p,s)=>crypto.scryptSync(String(p),s,32).toString('hex');
@@ -90,20 +91,22 @@ wss.on('connection',ws=>{let me=null,room=null;ws.isAlive=true;ws.on('pong',()=>
      if(now>inv.exp)return fail(r,'inv','초대장 유효기간이 지났습니다.',nick+' 만료된 코드('+inv.code.slice(-4)+')');
      if(inv.used>=inv.uses)return fail(r,'inv','초대 인원이 모두 찼습니다. 이 초대장은 더 이상 사용할 수 없습니다.',nick+' 소진된 코드('+inv.code.slice(-4)+')');via='초대코드 ****'+inv.code.slice(-4)}else via='멤버 토큰'}
    else if(r.pw){if(member)via='저장된 토큰';else if(d.pw!=null&&hash(String(d.pw).slice(0,64),r.salt)===r.pw)via='비밀번호';else return fail(r,'pw','비밀번호가 틀렸습니다.',nick+' 비밀번호 오류')}
+   if(d.cid)for(const o of [...r.players.values()])if(o.cid===String(d.cid).slice(0,40)){r.players.delete(o.id);bcast(r,{t:'bye',id:o.id});log(r,o,'leave','중복 접속 정리(같은 브라우저 탭)');try{o.ws.close()}catch{}}
    if(r.players.size>=8)return fail(r,'full','방이 가득 찼습니다.',nick+' 방 가득 참');
    let tk;if(inv){inv.used++;tk=rid(16);r.tokens.add(tk);if(r.tokens.size>80)r.tokens.delete(r.tokens.values().next().value);log(r,null,'invite_use','****'+inv.code.slice(-4)+' ('+inv.used+'/'+inv.uses+')')}
    else if(r.pw&&d.save&&!member){tk=rid(16);r.tokens.add(tk)}
-   me={id:rid(4),ws,nick,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#e8322b',hand:d.hand?1:0,x:0,y:0,z:0,r:0,hp:100,dead:false,inv:0,lc:0,lp:[0,0],lk:0,lchat:0,score:0,resp:0};
-   room=r;clearTimeout(kill);tx({t:'welcome',id:me.id,ep:r.ep,tk,players:[...r.players.values()].map(pub)});bcast(r,{t:'join',p:pub(me)});r.players.set(me.id,me);r.last=now;markDirty();C.joins++;peak=Math.max(peak,online());log(r,me,'join',via);return}
+   me={id:rid(4),cid:String(d.cid||'').slice(0,40),ws,nick,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#e8322b',hand:d.hand?1:0,x:0,y:0,z:0,r:0,hp:100,dead:false,inv:0,lc:0,lp:[0,0],lk:0,lchat:0,score:0,resp:0};
+   room=r;clearTimeout(kill);tx({t:'welcome',id:me.id,ep:r.ep,cd:Math.max(0,(r.lastRide||0)+RIDE_CD-now),tk,players:[...r.players.values()].map(pub)});bcast(r,{t:'join',p:pub(me)});r.players.set(me.id,me);r.last=now;markDirty();C.joins++;peak=Math.max(peak,online());log(r,me,'join',via);return}
+  if(d.t==='ping')return tx({t:'pong',ts:d.ts});
   room.last=now;
   switch(d.t){
    case 's':{if(!Array.isArray(d.p))return;const[x,y,z]=d.p.map(Number),r=+d.r;if(![x,y,z,r].every(Number.isFinite)||Math.abs(x)>80||Math.abs(z)>80||y<-5||y>20)return;me.x=x;me.y=y;me.z=z;me.r=r;break}
    case 'p':{const h=d.h?1:0;if(me.dead||now<me.lp[h]+200)return;me.lp[h]=now;me.lc=now;if(Number.isFinite(+d.r))me.r=+d.r;bcast(room,{t:'pa',id:me.id,h},me);strike(room,me,'p',h);break}
    case 'k':{if(me.dead||now<me.lk+700)return;me.lk=now;me.lc=now;if(Number.isFinite(+d.r))me.r=+d.r;bcast(room,{t:'ka',id:me.id},me);strike(room,me,'k',0);break}
-   case 'c':{if(typeof d.m!=='string'||now<me.lchat+400)return;me.lchat=now;C.chat++;log(room,me,'chat',d.m.slice(0,120));bcast(room,{t:'c',id:me.id,m:d.m.slice(0,120)},me);break}
-   case 'ride':{if(me.dead)return;if((+d.ep||0)>=room.ep){room.ep++;markDirty()}C.rides++;log(room,me,'elevator','EPISODE '+room.ep);me.inv=now+6500;tx({t:'ep',ep:room.ep,rider:1});bcast(room,{t:'ep',ep:room.ep,by:me.id},me);break}
+   case 'c':{if(typeof d.m!=='string'||now<me.lchat+400)return;me.lchat=now;C.chat++;const raw=d.m.slice(0,120),m=clean(raw);log(room,me,'chat',m+(m!==raw?' (욕설 필터됨)':''));bcast(room,{t:'c',id:me.id,m},me);break}
+   case 'ride':{if(me.dead)return;const left=(room.lastRide||0)+RIDE_CD-now;if(left>0){log(room,me,'elevator','쿨다운 '+Math.ceil(left/1000)+'초 남음');return tx({t:'ep',deny:left})}room.lastRide=now;if((+d.ep||0)>=room.ep){room.ep++;markDirty()}C.rides++;log(room,me,'elevator','EPISODE '+room.ep);me.inv=now+6500;tx({t:'ep',ep:room.ep,rider:1,cd:RIDE_CD});bcast(room,{t:'ep',ep:room.ep,by:me.id,cd:RIDE_CD},me);break}
   }});
- ws.on('close',()=>{clearTimeout(kill);if(me&&room){room.players.delete(me.id);bcast(room,{t:'bye',id:me.id});room.last=Date.now();markDirty();log(room,me,'leave','')}})});
+ ws.on('close',()=>{clearTimeout(kill);if(me&&room&&room.players.get(me.id)===me){room.players.delete(me.id);bcast(room,{t:'bye',id:me.id});room.last=Date.now();markDirty();log(room,me,'leave','')}})});
 setInterval(()=>{for(const r of rooms.values()){if(!r.players.size)continue;const rows=[];for(const p of r.players.values())rows.push([p.id,+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),+p.r.toFixed(3),Math.round(p.hp)]);bcast(r,{t:'s',p:rows})}},66);
 setInterval(()=>{const now=Date.now();for(const r of rooms.values())for(const p of r.players.values()){if(p.dead){if(now>=p.resp){p.dead=false;p.hp=100;p.inv=now+1500;bcast(r,{t:'resp',id:p.id})}}else if(p.hp<100&&now-p.lc>4000)p.hp=Math.min(100,p.hp+.7)}},100);
 setInterval(()=>{const now=Date.now();for(const [id,r] of rooms){if(!r.players.size&&now-r.last>DAY){rooms.delete(id);log(r,null,'room_expire','24시간 비활성')}r.invites=r.invites.filter(i=>!i.revoked&&i.exp>now-DAY)}for(const[k,v]of sessions)if(v<now)sessions.delete(k);markDirty()},600000);
