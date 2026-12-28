@@ -14,6 +14,7 @@ let me=store.get('bm',null),saved=!!me;me=Object.assign({nick:randNick(),color:P
 const tks=()=>lsGet('bm_tk')||{},setTk=(id,t)=>{const m=tks();if(t)m[id]=t;else delete m[id];lsSet('bm_tk',m)};
 const owns=()=>lsGet('bm_own')||{},setOwn=(id,t)=>{const m=owns();m[id]=t;lsSet('bm_own',m)};
 const pushHist=(id,name)=>{const h=(lsGet('bm_hist')||[]).filter(x=>x.id!==id);h.unshift({id,name,ts:Date.now()});lsSet('bm_hist',h.slice(0,10))};
+const CID=(()=>{try{let c=sessionStorage.getItem('bm_cid');if(!c){c=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('bm_cid',c)}return c}catch{return''}})();
 const joinLink=id=>location.origin+'/join?id='+id;
 function copyText(t){return(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('링크를 복사했습니다.')).catch(()=>prompt('링크를 복사하세요',t))}
 /* 공용 대화상자 (alert/prompt 대신) */
