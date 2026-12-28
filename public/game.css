@@ -32,3 +32,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;i
 .srng{display:flex;align-items:center;gap:10px;flex:1;max-width:260px}.srng input{flex:1}.srng output{width:34px;text-align:right}.srow select{width:auto;flex:0;background:#000;color:#fff;border:1px solid #7fe3cf;padding:6px}
 #sdesc{flex:1;max-width:560px;align-self:flex-start;background:#000d;padding:14px 16px;font-size:15px;line-height:1.6}
 #sbtn{display:flex;gap:10px;justify-content:flex-end}#sbtn button{background:#000b;color:#fff;border:0;box-shadow:none;min-width:130px;padding:14px}#sbtn button:disabled{opacity:.4;cursor:default}#sbtn .p{background:var(--red)}
+
+#dash{display:none;bottom:10px;left:50%;transform:translateX(-50%);width:min(560px,92vw)}#dash canvas{width:100%;image-rendering:pixelated}
+#prompt{bottom:24%;left:50%;transform:translateX(-50%);font:14px "Press Start 2P",monospace;color:#fff;text-shadow:3px 3px 0 #000;background:#000a;padding:6px 12px}#prompt:empty{display:none}
