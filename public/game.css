@@ -35,3 +35,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;i
 
 #dash{display:none;bottom:10px;left:50%;transform:translateX(-50%);width:min(560px,92vw)}#dash canvas{width:100%;image-rendering:pixelated}
 #prompt{bottom:24%;left:50%;transform:translateX(-50%);font:14px "Press Start 2P",monospace;color:#fff;text-shadow:3px 3px 0 #000;background:#000a;padding:6px 12px}#prompt:empty{display:none}
+
+#vote{position:fixed;z-index:20;color:#fff}
+#vote.rider{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(6,8,10,.72)}
+#vote.side{top:44px;right:14px;width:min(300px,70vw);background:#000b;padding:10px;font-size:13px}
+#vh{font:clamp(14px,2.2vw,22px) "Press Start 2P","Malgun Gothic",monospace;text-shadow:3px 3px 0 #000}
+#vote.side #vh{font-size:11px;margin-bottom:6px}
+#vc{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}#vote.side #vc{flex-direction:column;gap:0}
+.vcard{width:210px;padding:14px;background:#e9f4f7;color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 #000;cursor:pointer;text-align:left}.vcard.mine{border-color:var(--red);background:#fff}
+.vcard b{display:block;font-size:15px;margin-bottom:6px}.vcard small{display:block;font-size:12px;opacity:.8;min-height:52px;line-height:1.4}.vbar{height:8px;background:#0003;margin-top:8px}.vbar i{display:block;height:100%;background:var(--red)}
+#vote.side .vcard{width:auto;padding:4px 8px;margin:3px 0;box-shadow:none;border-width:2px}#vote.side .vcard b{margin:0;font-size:12px}
